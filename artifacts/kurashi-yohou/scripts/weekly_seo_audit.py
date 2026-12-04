@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 SITE="https://kurashi-yoho.vercel.app/"
 HOST="kurashi-yoho.vercel.app"
-EVENTS=("comparison_tool_view","comparison_input_start","comparison_calculation_complete","comparison_result_copy","comparison_history_saved","comparison_scenario_complete","comparison_result_image_download","comparison_result_image_share","comparison_deep_link_click","comparison_inputs_cleared")
+EVENTS=("comparison_article_click","legacy_calculator_input_start","comparison_tool_view","comparison_input_start","comparison_calculation_complete","comparison_result_copy","comparison_history_saved","comparison_scenario_complete","comparison_result_image_download","comparison_result_image_share","comparison_deep_link_click","comparison_inputs_cleared")
 TOOLS={"/moving-value-calculator/":"引っ越し","/repair-or-replace-calculator/":"家電","/car-or-no-car-calculator/":"車"}
 def windows(today=None):
     today=today or datetime.now(ZoneInfo("Asia/Tokyo")).date()
@@ -98,6 +98,14 @@ def ga4(token,property_id,period,dimensions):
     return api(url,{"dateRanges":[{"startDate":period[0].isoformat(),"endDate":period[1].isoformat()}],
         "dimensions":[{"name":x} for x in dimensions],"metrics":[{"name":"eventCount"}],"limit":"500",
         "dimensionFilter":{"filter":{"fieldName":"hostName","stringFilter":{"matchType":"EXACT","value":HOST}}}},token)
+def ga4_realtime(token,property_id):
+    """Optional GA4 last-30-minute diagnostic; property-wide, not host-filtered."""
+    url=f"https://analyticsdata.googleapis.com/v1beta/properties/{property_id}:runRealtimeReport"
+    return api(url,{"dimensions":[{"name":"eventName"}],
+        "metrics":[{"name":"eventCount"}],
+        "minuteRanges":[{"name":"last30min","startMinutesAgo":29,"endMinutesAgo":0}],
+        "limit":"200"},token)
+
 def ga_rows(resp):
     dims=[x["name"] for x in resp.get("dimensionHeaders") or []]
     data=[]
@@ -118,7 +126,7 @@ def authenticate():
         return str(creds.token)
     except Exception:
         raise RuntimeError("Google認証に失敗しました。JSON形式・API有効化・アカウント権限を確認してください。") from None
-def render(cur,prev,whole,data,analytics=None,analytics_error=None):
+def render(cur,prev,whole,data,analytics=None,analytics_error=None,realtime=None,realtime_error=None):
     output=["# くらし予報｜Google公式API 週次SEO点検",
       f"対象：{cur[0]} ～ {cur[1]}（直近3日を除く28日）",
       f"比較：{prev[0]} ～ {prev[1]}（前28日）",
@@ -153,6 +161,17 @@ def render(cur,prev,whole,data,analytics=None,analytics_error=None):
         output.extend(["### 専用ページ別の完了イベント数",
           table(["専用ツール","完了イベント数"],[[name,by_page[path]] for path,name in TOOLS.items()]),
           "トップページのツール別内訳をGA4で見るには comparison_tool のカスタムディメンション登録が別途必要です。"])
+    if realtime is not None:
+        realtime_counts={row["eventName"]:row["eventCount"] for row in ga_rows(realtime)
+                         if "eventName" in row}
+        output.extend(["## GA4｜直近30分のリアルタイム点検（GA4プロパティ全体）",
+            "これは集計時点のイベント数です。サイトへのアクセスがなければ0件です。イベントの配信と正しいプロパティ設定の検証に利用してください。",
+            table(["イベント","直近30分の件数"],[
+                [event,realtime_counts.get(event,0)] for event in
+                ("page_view","comparison_tool_view","comparison_input_start",
+                 "comparison_calculation_complete","comparison_article_click","legacy_calculator_input_start")])])
+    elif realtime_error:
+        output.extend(["## GA4｜リアルタイム点検は未取得",realtime_error])
     output.extend(["## 判断","このワークフローは読み取り専用です。改善候補は人が確認し、必要最小限の編集・テスト・本番確認を経て反映してください。",
        "公開GitHubリポジトリではActionsレポートが第三者に閲覧される可能性があります。個人情報やAPI認証鍵は出力しません。"])
     return "\n\n".join(output)+"\n"
@@ -179,7 +198,14 @@ def main():
                 except RuntimeError as e:
                     analytics_error=str(e)
                     print("Search Consoleの取得は成功。GA4は未取得: "+analytics_error,file=sys.stderr)
-        report=render(cur,prev,whole,data,analytics,analytics_error)
+        realtime=None
+        realtime_error=None
+        if prop and prop.isdigit() and analytics is not None:
+            try:
+                realtime=ga4_realtime(token,prop)
+            except RuntimeError as e:
+                realtime_error=str(e)
+        report=render(cur,prev,whole,data,analytics,analytics_error,realtime,realtime_error)
         filename=Path(os.environ.get("REPORT_PATH","seo-report.md"))
         filename.write_text(report,encoding="utf-8")
         if step:

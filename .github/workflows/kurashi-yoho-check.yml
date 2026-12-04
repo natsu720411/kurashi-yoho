@@ -28,4 +28,12 @@ jobs:
       - run: python -m unittest discover -s artifacts/kurashi-yohou/scripts/tests -v
       - run: node --test artifacts/kurashi-yohou/tests/*.test.mjs
       - run: pnpm --filter @workspace/kurashi-yohou typecheck
+      - run: node --test artifacts/kurashi-yohou/tests/site-integrity.test.mjs
       - run: pnpm --filter @workspace/kurashi-yohou build
+      - name: Check mobile calculators in headless Chrome
+        run: |
+          if command -v chromedriver >/dev/null && command -v google-chrome >/dev/null; then
+            node artifacts/kurashi-yohou/scripts/browser-smoke.mjs
+          else
+            echo "::warning::ChromeDriver unavailable, mobile browser smoke not verified on this runner"
+          fi

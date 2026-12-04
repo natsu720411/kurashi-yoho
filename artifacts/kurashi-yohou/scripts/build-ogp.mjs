@@ -29,3 +29,6 @@ if (
 const output = resolve(root, "public/ogp-guides.jpg");
 await mkdir(dirname(output), { recursive: true });
 await writeFile(output, image);
+
+// Generate a comparison-specific PNG preview without network access or additional packages.
+await import('./build-social-card.mjs');

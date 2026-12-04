@@ -41,6 +41,20 @@
     });
   }
 
+  // Track the first interaction with older (non-React) calculators without
+  // collecting a user's entered monetary values or other form content.
+  let legacyInputStarted = false;
+  document.addEventListener("input", function(event) {
+    if (legacyInputStarted || !event.target?.closest) return;
+    const field = event.target;
+    if (!field.matches("input, select")) return;
+    if (!document.body?.dataset.calculator && !field.closest("#calculator")) return;
+    legacyInputStarted = true;
+    sendEvent("legacy_calculator_input_start", {
+      calculator_type: document.body?.dataset.calculator || "guide"
+    });
+  });
+
   document.addEventListener("click", function (event) {
     const target = event.target.closest("a, button");
 
@@ -82,6 +96,19 @@
         link_text: text,
         destination:
           target.getAttribute("href") || "",
+      });
+    }
+
+    // Search visitors should be able to reach the comparison tools directly.
+    // Event parameters contain only fixed route labels, never user input.
+    const comparisonAnchor = target.closest('a[href^="/moving-value-calculator/"], a[href^="/repair-or-replace-calculator/"], a[href^="/car-or-no-car-calculator/"]');
+    if (comparisonAnchor) {
+      const destination = comparisonAnchor.getAttribute("href") || "";
+      const comparisonTool = destination.startsWith("/moving") ? "move" :
+        destination.startsWith("/repair") ? "appliance" : "car";
+      sendEvent("comparison_article_click", {
+        comparison_tool: comparisonTool,
+        destination
       });
     }
 

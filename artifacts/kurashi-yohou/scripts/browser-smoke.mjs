@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { resolve, dirname, extname, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const dist=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'};
+const server=createServer(async(req,res)=>{
+ try{
+  const path=decodeURIComponent(new URL(req.url||'/', 'http://localhost').pathname);
+  const file=resolve(dist,'.'+path,path.endsWith('/')?'index.html':'');
+  if(!file.startsWith(dist+sep))throw Error('invalid path');
+  const filename=(await stat(file)).isDirectory()?resolve(file,'index.html'):file;
+  res.writeHead(200,{'content-type':types[extname(filename)]||'application/octet-stream'});
+  res.end(await readFile(filename));
+ }catch{res.writeHead(404);res.end('Not found')}
+});
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function command(method,path,body){
+ const res=await fetch('http://127.0.0.1:9515'+path,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+ const data=await res.json();
+ if(!res.ok||data.value?.error)throw Error('ChromeDriver '+JSON.stringify(data).slice(0,600));
+ return data.value;
+}
+async function execute(session,script){return command('POST','/session/'+session+'/execute/sync',{script,args:[]})}
+async function main(){
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const port=server.address().port;
+ const driver=spawn('chromedriver',['--port=9515'],{stdio:'ignore'});
+ let session=null;
+ try{
+  let ready=false;
+  for(let i=0;i<60;i++){try{await command('GET','/status');ready=true;break;}catch{await delay(200)}}
+  assert.ok(ready,'ChromeDriver failed to start');
+  const result=await command('POST','/session',{capabilities:{alwaysMatch:{browserName:'chrome','goog:chromeOptions':{args:['--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=390,844']}}}});
+  session=result.sessionId;
+  // Force an actual 390px CSS viewport; headless Chrome otherwise enforces a wider minimum window.
+  await command('POST','/session/'+session+'/goog/cdp/execute',{cmd:'Emulation.setDeviceMetricsOverride',params:{width:390,height:844,deviceScaleFactor:1,mobile:true}});
+  const checks=[
+   ['/moving-value-calculator/',{oldRent:'80000',newRent:'65000',moveFee:'300000'},'20か月'],
+   ['/repair-or-replace-calculator/',{repair:'30000',replacement:'120000',oldPower:'20000',newPower:'12000'},'90,000円'],
+   ['/car-or-no-car-calculator/',{fuel:'10000',parking:'5000',insurance:'60000',purchase:'1000000',transit:'120000',taxi:'20000',carshare:'20000'},'440,000円']
+  ];
+  for(const [path,fields,expected] of checks){
+   await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+path});
+   await delay(500);
+   const js='const f='+JSON.stringify(fields)+';'+
+    'for(const [key,value] of Object.entries(f)){const el=document.querySelector(\'[data-input="\'+key+\'"]\');if(!el)return {error:key};el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));}'+
+    'return {width:document.documentElement.scrollWidth,viewport:window.innerWidth,text:document.querySelector("#result-area")?.textContent||""};';
+   const state=await execute(session,js);
+   assert.ok(!state.error,'missing form field '+state.error);
+   assert.ok(state.text.includes(expected),'wrong calculated result at '+path+': '+state.text.slice(0,250));
+   assert.ok(state.width<=state.viewport+3,'horizontal overflow in mobile viewport at '+path);
+  }
+  await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+'/'});
+  await delay(1500);
+  const homepage=await execute(session,
+   'return {width:document.documentElement.scrollWidth,viewport:window.innerWidth,title:document.querySelector("h1")?.textContent||"",tools:document.querySelectorAll(\'[data-testid^="compare-select-"]\').length};');
+  assert.equal(homepage.tools,3,'homepage calculator cards missing');
+  assert.ok(homepage.title.includes('お得'),'homepage heading missing');
+  assert.ok(homepage.width<=homepage.viewport+3,'homepage overflows a mobile viewport');
+  console.log('Mobile smoke passed: 3 calculators and homepage at 390px.');
+ }finally{
+  if(session)await command('DELETE','/session/'+session).catch(()=>{});
+  driver.kill();
+  server.close();
+ }
+}
+main().catch(err=>{console.error(err);process.exitCode=1});

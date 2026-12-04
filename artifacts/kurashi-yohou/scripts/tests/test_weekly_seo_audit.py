@@ -46,6 +46,15 @@ class TestAudit(unittest.TestCase):
         self.assertIn("GA4 Data API HTTP 403",output)
         self.assertIn("100",output)
         self.assertNotIn("GA4\\n未設定",output)
+    def test_realtime_events_appear_without_private_details(self):
+        period=windows(date(2026,11,24))
+        zero=dict(clicks=0,impressions=0,ctr=0,position=0)
+        live={"dimensionHeaders":[{"name":"eventName"}],
+            "rows":[{"dimensionValues":[{"value":"comparison_tool_view"}],
+                     "metricValues":[{"value":"2"}]}]}
+        output=render(*period,(zero,zero),{},None,None,live)
+        self.assertIn("リアルタイム点検",output)
+        self.assertIn("comparison_tool_view",output)
     def test_render(self):
         periods=windows(date(2026,11,24))
         zeros=dict(clicks=0,impressions=0,ctr=0,position=0)

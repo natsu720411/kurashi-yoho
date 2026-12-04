@@ -174,6 +174,13 @@
     },
   };
 
+  const directLinks = {
+    "/car-annual-cost/": { href: "/car-or-no-car-calculator/", label: "車あり・車なしを比較" },
+    "/refrigerator-lifespan/": { href: "/repair-or-replace-calculator/", label: "家電の修理・買い替えを比較" },
+    "/washing-machine-lifespan/": { href: "/repair-or-replace-calculator/", label: "家電の修理・買い替えを比較" },
+    "/aircon-lifespan/": { href: "/repair-or-replace-calculator/", label: "家電の修理・買い替えを比較" }
+  };
+  const direct = directLinks[path];
   const config = configs[path];
   if (!config) return;
 
@@ -427,8 +434,8 @@
       </div>
     </div>
 
-    <a class="forecast-result-button" href="/">
-      ${config.button}
+    <a class="forecast-result-button" href="${direct ? direct.href : "/"}">
+      ${direct ? direct.label : "損得比較・出費予報を開く"}
     </a>
   `;
 
@@ -502,12 +509,12 @@
 
     sticky.innerHTML = `
       <div class="forecast-sticky-copy">
-        <strong>わが家の出費を予報する</strong>
+        <strong>暮らしの損得を比較</strong>
         <small>無料・登録不要</small>
       </div>
 
-      <a class="forecast-sticky-link" href="/">
-        予報をつくる
+      <a class="forecast-sticky-link" href="${direct ? direct.href : "/"}">
+        ${direct ? "無料で比較" : "ツールを開く"}
       </a>
 
       <button
