@@ -28,16 +28,22 @@
   const historyKey = 'kurashi-yoho-history-v1-' + tool;
   const restoredNotice = root.querySelector('#restored-notice');
   const clearButton = root.querySelector('#clear-calculator');
+  const sampleButton = root.querySelector('#sample-calculator');
   let history = [];
-  const required = tool==='move' ? ['oldRent','newRent'] : tool==='appliance' ? ['repair','replacement'] : [];
+  const required = tool==='move' ? ['oldRent','newRent'] : tool==='appliance' ? ['repair','replacement'] : ['cycle','holdingYears'];
   const moneyFields = inputs.filter((input)=>!['cycle','holdingYears','repairYears','replacementYears'].includes(input.dataset.input));
   function labelFor(key) {
     return inputs.find((input)=>input.dataset.input===key)?.closest('.field')?.querySelector('label')?.textContent || key;
   }
+  function invalidInputs() {
+    return inputs.filter((input) =>
+      input.validity?.badInput ||
+      (input.value!=='' && (['cycle','holdingYears','repairYears','replacementYears'].includes(input.dataset.input)
+        ? years(input.dataset.input)===null : number(input.dataset.input)===null)));
+  }
   function setWarning(){
     const absent = required.filter((key)=>val(key)==='');
-    const invalid = inputs.filter((input)=>input.value!=='' && (['cycle','holdingYears','repairYears','replacementYears'].includes(input.dataset.input)
-      ? years(input.dataset.input)===null : number(input.dataset.input)===null));
+    const invalid = invalidInputs();
     inputs.forEach((input)=>input.setAttribute('aria-invalid',invalid.includes(input)?'true':'false'));
     if (absent.length) warning.textContent='必須項目を入力してください：'+absent.map(labelFor).join('、');
     else if (invalid.length) warning.textContent='入力値を確認してください：'+invalid.map((input)=>labelFor(input.dataset.input)).join('、');
@@ -87,7 +93,7 @@
   function years(key) {
     const value = val(key);
     const num = Number(value);
-    return /^\d{1,2}$/.test(value) && num >= 1 && num <= 30 ? num : null;
+    return /^\d{1,2}$/.test(value) && num >= 1 && num <= (key === 'cycle' ? 3 : 30) ? num : null;
   }
   function sum(values) { return values.reduce((acc, x) => acc + x, 0); }
   function yen(value) { return (value < -0.001 ? '−' : '') + Math.round(Math.abs(value)).toLocaleString('ja-JP') + '円'; }
@@ -160,8 +166,8 @@
     const hasCarInput=keys.slice(0,8).some((key)=>val(key)!=='');
     const f=n(keys);
     if(!f || !hasCarInput) return null;
-    const cycle=years('cycle') || 2;
-    const holdingYears=years('holdingYears') || 5;
+    const cycle=years('cycle'),holdingYears=years('holdingYears');
+    if(cycle===null || holdingYears===null) return null;
     const result = math.car({...f,cycle,holdingYears});
     const recurring = result.annualRunning, annualCar = result.annualCar, annualNoCar = result.annualNoCar;
     const noCarEntered=['transit','taxi','carshare'].some((key)=>val(key)!=='');
@@ -207,7 +213,7 @@
     }
   }
   function render(){
-    const calc=calculator();
+    const calc=invalidInputs().length ? null : calculator();
     current=calc;
     const valid=Boolean(calc);
     setWarning();
@@ -245,6 +251,28 @@
     render();
   }
   for(const input of inputs){input.addEventListener('input',onInput);input.addEventListener('change',onInput);}
+  const samples={
+    move:{oldRent:'80000',newRent:'65000',moveFee:'300000'},
+    appliance:{repair:'30000',replacement:'120000',oldPower:'20000',newPower:'12000',repairYears:'5',replacementYears:'10'},
+    car:{fuel:'10000',parking:'5000',insurance:'60000',purchase:'1000000',transit:'120000',taxi:'20000',carshare:'20000',cycle:'2',holdingYears:'5'}
+  };
+  sampleButton?.addEventListener('click',()=>{
+    const hasUserValues=inputs.some((input) =>
+      !['cycle','holdingYears'].includes(input.dataset.input) && input.value.trim()!=='');
+    if(hasUserValues && !window.confirm('現在入力している値を例示用の値に置き換えますか？保存済みの履歴は消えません。')) return;
+    const sample=samples[tool]||{};
+    for(const input of inputs){
+      const key=input.dataset.input;
+      input.value=sample[key]??(key==='cycle'?'2':key==='holdingYears'?'5':'');
+    }
+    try{localStorage.removeItem(storageKey);}catch{}
+    restoredNotice.hidden=true;
+    started=false;completed=false;current=null;
+    render();
+    status.textContent='これは説明用の仮の金額です。自分の実際の見積もりや支払額に変更してください。例示値は自動保存されません。';
+    send('comparison_sample_preview');
+  });
+
   clearButton.addEventListener('click',()=>{
     if(!window.confirm('この計算ツールの入力値をすべてクリアしますか？保存した履歴は消えません。'))return;
     for(const input of inputs){input.value=input.dataset.input==='cycle'?'2':input.dataset.input==='holdingYears'?'5':'';}

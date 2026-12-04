@@ -55,6 +55,25 @@ class TestAudit(unittest.TestCase):
         output=render(*period,(zero,zero),{},None,None,live)
         self.assertIn("リアルタイム点検",output)
         self.assertIn("comparison_tool_view",output)
+    def test_ga4_pageviews_separate_samples_and_real_completions(self):
+        periods=windows(date(2026,11,24))
+        zero=dict(clicks=0,impressions=0,ctr=0,position=0)
+        def event_rows(rows, dimensions):
+            return {"dimensionHeaders":[{"name":x} for x in dimensions],
+                    "rows":[{"dimensionValues":[{"value":str(v)} for v in attrs],
+                             "metricValues":[{"value":str(count)}]} for attrs,count in rows]}
+        events=event_rows([(("page_view",),5),(("comparison_sample_preview",),2),
+                           (("comparison_calculation_complete",),1)],["eventName"])
+        per_page=event_rows([(("page_view","/moving-value-calculator/"),3),
+                             (("comparison_calculation_complete","/moving-value-calculator/"),1)],
+                            ["eventName","pagePath"])
+        result=render(*periods,(zero,zero),{},{"events":(events,events),"page":per_page})
+        self.assertIn("サンプル",result.replace("comparison_sample_preview","サンプル"))
+        self.assertIn("比較",result)
+        self.assertIn("閲覧イベント",result)
+        self.assertIn("引っ越し比較 | 3 | 1",result)
+        self.assertIn("固有利用者数",result)
+
     def test_render(self):
         periods=windows(date(2026,11,24))
         zeros=dict(clicks=0,impressions=0,ctr=0,position=0)

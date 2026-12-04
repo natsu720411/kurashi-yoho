@@ -32,6 +32,16 @@ test('sitemap lists all pages exactly once',()=>{
  assert.equal(new Set(urls).size,urls.length);
  for(const path of known)if(path!=='/index.html')assert.ok(urls.includes(path),'missing '+path);
 });
+test('demo inputs are available on all dedicated calculators and never counted as real completions',()=>{
+ const tool=read('public/compare/tools.js');
+ for(const slug of ['moving-value-calculator','repair-or-replace-calculator','car-or-no-car-calculator']){
+  const html=read('public/'+slug+'/index.html');
+  assert.ok(html.includes('id="sample-calculator"'),'sample button missing: '+slug);
+ }
+ assert.ok(tool.includes("send('comparison_sample_preview')"),'demo analytics event not recorded');
+ assert.ok(tool.includes("const calc=invalidInputs().length ? null : calculator()"),'invalid results must be hidden');
+ assert.ok(tool.includes("started=false;completed=false;current=null;"),'demo must not count as real completion');
+});
 test('comparison OGP has compatible PNG dimensions and build generator',()=>{
  const html=read('index.html');
  assert.ok(html.includes('ogp-compare.png'));

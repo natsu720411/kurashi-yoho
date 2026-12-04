@@ -84,3 +84,12 @@ footer{border-top:1px solid #dde9e7;text-align:center;color:#779398;font-size:11
 .clear-inputs{border:1px solid #9bbfb7;border-radius:12px;padding:10px 13px;background:#fff;color:#246b69;font-weight:800;font-size:12px;cursor:pointer;min-height:44px;margin:12px 0 0}
 .restored-notice{border-radius:12px;border:1px solid #cbdedb;background:#eef8f5;padding:12px 14px;color:#3a716e;font-size:12px;line-height:1.7;margin:13px 0}
 [hidden]{display:none!important}
+
+/* Show a labeled hypothetical example without overwriting stored history. */
+.input-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+.input-actions button{min-height:44px}
+.sample-inputs{border:1px solid #145f69;border-radius:12px;background:#145f69;color:white;font-weight:800;padding:10px 15px;cursor:pointer}
+.sample-inputs:hover{background:#0b454f}
+.sample-inputs:focus-visible{outline:3px solid #e6ac4b;outline-offset:3px}
+
+.input-actions .clear-inputs{margin:0}

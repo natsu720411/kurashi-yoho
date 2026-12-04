@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 SITE="https://kurashi-yoho.vercel.app/"
 HOST="kurashi-yoho.vercel.app"
-EVENTS=("comparison_article_click","legacy_calculator_input_start","comparison_tool_view","comparison_input_start","comparison_calculation_complete","comparison_result_copy","comparison_history_saved","comparison_scenario_complete","comparison_result_image_download","comparison_result_image_share","comparison_deep_link_click","comparison_inputs_cleared")
+EVENTS=("page_view","comparison_sample_preview","comparison_article_click","legacy_calculator_input_start","comparison_tool_view","comparison_input_start","comparison_calculation_complete","comparison_result_copy","comparison_history_saved","comparison_scenario_complete","comparison_result_image_download","comparison_result_image_share","comparison_deep_link_click","comparison_inputs_cleared")
 TOOLS={"/moving-value-calculator/":"引っ越し","/repair-or-replace-calculator/":"家電","/car-or-no-car-calculator/":"車"}
 def windows(today=None):
     today=today or datetime.now(ZoneInfo("Asia/Tokyo")).date()
@@ -154,13 +154,26 @@ def render(cur,prev,whole,data,analytics=None,analytics_error=None,realtime=None
           table(["イベント","直近28日","前28日"],[[event,nc[event],pc[event]] for event in EVENTS])])
         if nc["comparison_input_start"]:
             output.append(f"完了／入力開始（イベント数による参考比率）：{nc['comparison_calculation_complete']/nc['comparison_input_start']*100:.1f}% 。利用者単位の厳密な完了率ではありません。")
-        by_page=defaultdict(int)
+        by_page=defaultdict(lambda:defaultdict(int))
         for item in ga_rows(analytics["page"]):
-            if item.get("eventName")=="comparison_calculation_complete":
-                by_page[item.get("pagePath","")]+=item["eventCount"]
-        output.extend(["### 専用ページ別の完了イベント数",
-          table(["専用ツール","完了イベント数"],[[name,by_page[path]] for path,name in TOOLS.items()]),
+            event=item.get("eventName","")
+            if event in ("page_view","comparison_calculation_complete","comparison_article_click"):
+                by_page[item.get("pagePath","")][event]+=item["eventCount"]
+        paths=[("/", "トップページ"),
+            ("/moving-value-calculator/","引っ越し比較"),
+            ("/repair-or-replace-calculator/","家電比較"),
+            ("/car-or-no-car-calculator/","車あり・なし比較"),
+            ("/moving-expenses-guide/","引っ越し費用ガイド"),
+            ("/appliance-replacement-guide/","家電の買い替え時期"),
+            ("/car-annual-cost/","車の年間維持費")]
+        output.extend(["### ページ別閲覧イベントと計算完了イベント",
+          table(["ページ","閲覧イベント","完了イベント"],[
+            [name,by_page[path]["page_view"],by_page[path]["comparison_calculation_complete"]]
+            for path,name in paths]),
+          "閲覧・完了はいずれもイベント数です。固有利用者数や検索流入数とは異なります。",
           "トップページのツール別内訳をGA4で見るには comparison_tool のカスタムディメンション登録が別途必要です。"])
+        if not any(value["page_view"] for value in by_page.values()):
+            output.append("注意：期間内にこのホストのpage_viewイベントが取得できませんでした。利用者ゼロと断定せず、GA4の測定ID・広告ブロッカー・計測タグの配信を確認してください。")
     if realtime is not None:
         realtime_counts={row["eventName"]:row["eventCount"] for row in ga_rows(realtime)
                          if "eventName" in row}

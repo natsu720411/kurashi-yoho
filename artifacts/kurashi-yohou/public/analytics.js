@@ -102,7 +102,10 @@
     // Search visitors should be able to reach the comparison tools directly.
     // Event parameters contain only fixed route labels, never user input.
     const comparisonAnchor = target.closest('a[href^="/moving-value-calculator/"], a[href^="/repair-or-replace-calculator/"], a[href^="/car-or-no-car-calculator/"]');
-    if (comparisonAnchor) {
+    const currentPath = normalizePath(window.location.pathname);
+    const isGuidePage = currentPath !== "/" &&
+      !["/moving-value-calculator/", "/repair-or-replace-calculator/", "/car-or-no-car-calculator/"].includes(currentPath);
+    if (comparisonAnchor && isGuidePage) {
       const destination = comparisonAnchor.getAttribute("href") || "";
       const comparisonTool = destination.startsWith("/moving") ? "move" :
         destination.startsWith("/repair") ? "appliance" : "car";
@@ -112,7 +115,7 @@
       });
     }
 
-    if (target.matches("[data-home-tool]")) {
+    if (currentPath === "/" && target.matches("[data-home-tool]")) {
       sendEvent("home_tool_click", {
         link_text: text,
         destination:
@@ -120,7 +123,7 @@
       });
     }
 
-    if (target.matches("[data-home-guide]")) {
+    if (currentPath === "/" && target.matches("[data-home-guide]")) {
       sendEvent("home_guide_click", {
         link_text: text,
         destination:

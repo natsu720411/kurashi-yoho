@@ -46,6 +46,19 @@ async function main(){
   for(const [path,fields,expected] of checks){
    await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+path});
    await delay(500);
+   // The demo shows meaningful results but must not count as a real completed form.
+   const demo=await execute(session,
+    'document.querySelector("#sample-calculator").click();'+
+    'return {text:document.querySelector("#result-area")?.textContent||"",status:document.querySelector("#action-status")?.textContent||"",events:Array.from(window.dataLayer||[],entry=>Array.from(entry)[1])};');
+   assert.ok(demo.text.includes(expected),'demo sample not calculated at '+path);
+   assert.ok(demo.status.includes('仮の金額'),'sample explanation missing at '+path);
+   assert.ok(demo.events.includes('comparison_sample_preview'),'demo event missing');
+   assert.ok(!demo.events.includes('comparison_calculation_complete'),'sample erroneously counted as real completion');
+   const cleared=await execute(session,
+    'window.confirm=()=>true;document.querySelector("#clear-calculator").click();'+
+    'return {empty:document.querySelector("#result-content").hidden,stored:localStorage.getItem("kurashi-yoho-detail-v1-"+document.body.dataset.compareTool)};');
+   assert.ok(cleared.empty,'clear must hide the previous calculation at '+path);
+   assert.equal(cleared.stored,null,'clear must remove saved form values');
    const js='const f='+JSON.stringify(fields)+';'+
     'for(const [key,value] of Object.entries(f)){const el=document.querySelector(\'[data-input="\'+key+\'"]\');if(!el)return {error:key};el.value=value;el.dispatchEvent(new Event("input",{bubbles:true}));}'+
     'return {width:document.documentElement.scrollWidth,viewport:window.innerWidth,text:document.querySelector("#result-area")?.textContent||""};';
@@ -53,6 +66,22 @@ async function main(){
    assert.ok(!state.error,'missing form field '+state.error);
    assert.ok(state.text.includes(expected),'wrong calculated result at '+path+': '+state.text.slice(0,250));
    assert.ok(state.width<=state.viewport+3,'horizontal overflow in mobile viewport at '+path);
+   // The user must never see a result generated from invalid financial inputs.
+   const invalidField=path.includes('car-or-no-car')?'holdingYears':path.includes('repair-or-replace')?'repairYears':'oldRent';
+   const invalidValue=invalidField==='oldRent'?'-1':'0';
+   const invalidState=await execute(session,
+    'const el=document.querySelector(\'[data-input="'+invalidField+'"]\');el.value="'+invalidValue+'";'+
+    'el.dispatchEvent(new Event("input",{bubbles:true}));'+
+    'return {hidden:document.querySelector("#result-content").hidden,flag:el.getAttribute("aria-invalid"),text:document.querySelector("#input-warning").textContent};');
+   assert.equal(invalidState.flag,'true','bad input must be announced at '+path);
+   assert.ok(invalidState.hidden,'bad input must hide result at '+path);
+   const real=await execute(session,
+    'const field=document.querySelector(\'[data-input="'+invalidField+'"]\');'+
+    'field.value="'+(invalidField==='oldRent'?'80000':invalidField==='repairYears'?'5':'5')+'";'+
+    'field.dispatchEvent(new Event("input",{bubbles:true}));'+
+    'return {text:document.querySelector("#result-area").textContent,events:Array.from(window.dataLayer||[],entry=>Array.from(entry)[1])};');
+   assert.ok(real.text.includes(expected),'valid inputs should restore result at '+path);
+   assert.equal(real.events.filter(name=>name==='comparison_calculation_complete').length,1,'real completion must be recorded once');
   }
   await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+'/'});
   await delay(1500);
