@@ -49,3 +49,22 @@ test('comparison OGP has compatible PNG dimensions and build generator',()=>{
  assert.ok(html.includes('og:image:height" content="630"'));
  assert.ok(read('scripts/build-ogp.mjs').includes('build-social-card.mjs'));
 });
+
+test('search-intent landing pages answer the query with trustworthy references',()=>{
+ const targets=[
+  {slug:'car-inspection-when', title:'車検の見積もりはいつから？', section:'id="inspection-estimate-guide"', term:'見積もり・予約', official:'https://www.mlit.go.jp/report/press/jidosha02_hh_000645.html'},
+  {slug:'earthquake-insurance-renewal', title:'地震保険の更新はいつ？', section:'id="earthquake-renewal-checklist"', term:'自動継続', official:'https://soudanguide.sonpo.or.jp/home/q064.html'},
+  {slug:'car-cost-guide', title:'車の維持費はいくら？', section:'id="car-tax-guide"', term:'車の税金は年間いくら？', official:'/car-tax-savings/'}
+ ];
+ for(const page of targets){
+  const html=read('public/'+page.slug+'/index.html');
+  assert.ok(html.includes(page.title),page.slug+' search title missing');
+  assert.ok(html.includes(page.section),page.slug+' answer section missing');
+  assert.ok(html.includes(page.term),page.slug+' answer incomplete');
+  assert.ok(html.includes(page.official),page.slug+' source or internal link missing');
+  assert.equal((html.match(/rel="canonical"/g)||[]).length,1,page.slug+' duplicate canonical');
+  assert.ok(html.includes('href="/seo/styles.css"'),page.slug+' lost original styles');
+ }
+ assert.ok(read('public/car-inspection-when/index.html').includes('id="inspection-expiry"'));
+ assert.ok(read('public/earthquake-insurance-renewal/index.html').includes('id="insurance-expiry"'));
+});

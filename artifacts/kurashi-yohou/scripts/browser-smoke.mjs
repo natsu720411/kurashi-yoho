@@ -83,6 +83,25 @@ async function main(){
    assert.ok(real.text.includes(expected),'valid inputs should restore result at '+path);
    assert.equal(real.events.filter(name=>name==='comparison_calculation_complete').length,1,'real completion must be recorded once');
   }
+  // SEO landing pages must be readable on a phone, not just parse as HTML.
+  for(const [path,section] of [
+   ['/car-inspection-when/','inspection-estimate-guide'],
+   ['/earthquake-insurance-renewal/','earthquake-renewal-checklist'],
+   ['/car-cost-guide/','car-tax-guide']
+  ]){
+   await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+path});
+   await delay(350);
+   const view=await execute(session,
+    'const sec=document.getElementById("'+section+'");'+
+    'return {heading:document.querySelector("h1")?.textContent||"",section:sec?.textContent||"",'+
+    'canonical:document.querySelector("link[rel=canonical]")?.href||"",'+
+    'width:document.documentElement.scrollWidth,viewport:window.innerWidth};');
+   assert.ok(view.heading.trim().length>0,'missing H1 at '+path);
+   assert.ok(view.section.trim().length>80,'new SEO content missing at '+path);
+   assert.ok(view.canonical.endsWith(path),'incorrect canonical at '+path);
+   assert.ok(view.width<=view.viewport+3,'horizontal overflow at '+path);
+  }
+  console.log('SEO landing smoke passed: 3 priority search pages at 390px.');
   await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+'/'});
   await delay(1500);
   const homepage=await execute(session,
