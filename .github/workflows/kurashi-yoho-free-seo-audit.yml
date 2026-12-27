@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Verify analysis logic
         run: python -m unittest discover -s artifacts/kurashi-yohou/scripts/tests -v
       - name: Check Google setup

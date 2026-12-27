@@ -6,7 +6,7 @@ from datetime import date
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from weekly_seo_audit import windows, totals, indexed, candidates, ga_rows, render, api
+from weekly_seo_audit import windows, totals, indexed, candidates, ga_rows, render, api, page_ranking_trends, last_edited_page
 class TestAudit(unittest.TestCase):
     def test_windows(self):
         current,previous=windows(date(2026,11,24))
@@ -74,6 +74,26 @@ class TestAudit(unittest.TestCase):
         self.assertIn("引っ越し比較 | 3 | 1",result)
         self.assertIn("固有利用者数",result)
 
+    def test_page_ranking_with_recent_revision_and_small_samples(self):
+        now={("https://kurashi-yoho.vercel.app/appliance-replacement-guide/",):
+             dict(clicks=0,impressions=20,ctr=0,position=15.5),
+             ("https://kurashi-yoho.vercel.app/car-cost-guide/",):
+             dict(clicks=0,impressions=6,ctr=0,position=8)}
+        old={("https://kurashi-yoho.vercel.app/appliance-replacement-guide/",):
+             dict(clicks=0,impressions=15,ctr=0,position=18.2)}
+        mods={"https://kurashi-yoho.vercel.app/appliance-replacement-guide/":date(2026,12,20),
+              "https://kurashi-yoho.vercel.app/car-cost-guide/":date(2026,12,27)}
+        output=page_ranking_trends(now,old,date(2026,12,24),mods)
+        self.assertIn("+2.7",output)
+        self.assertIn("変更後14日未満",output)
+        self.assertIn("効果未反映",output)
+        self.assertIn("比較保留",output)
+    def test_page_ranking_28_day_status_and_unsafe_origin(self):
+        site="https://kurashi-yoho.vercel.app/homeowner-expenses-guide/"
+        row={(site,):dict(clicks=0,impressions=25,ctr=0,position=19)}
+        output=page_ranking_trends(row,row,date(2026,12,24),{site:date(2026,11,20)})
+        self.assertIn("28日以上",output)
+        self.assertIsNone(last_edited_page("https://example.net/private/"))
     def test_render(self):
         periods=windows(date(2026,11,24))
         zeros=dict(clicks=0,impressions=0,ctr=0,position=0)

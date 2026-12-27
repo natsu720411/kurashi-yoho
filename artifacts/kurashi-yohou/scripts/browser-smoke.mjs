@@ -102,6 +102,33 @@ async function main(){
    assert.ok(view.width<=view.viewport+3,'horizontal overflow at '+path);
   }
   console.log('SEO landing smoke passed: 3 priority search pages at 390px.');
+  // Verify that the GA4 bootstrap is active in a real Chrome DOM and that
+  // article-to-calculator clicks enter gtag's queue without any monetary input.
+  // This checks browser-side dispatch; the Google backend may still be blocked
+  // by client privacy settings, so it does not claim remote ingestion.
+  await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+'/appliance-replacement-guide/'});
+  await delay(550);
+  const telemetry=await execute(session,
+    'const link=document.querySelector("a[href=\\"/repair-or-replace-calculator/\\"]");'+
+    'if(link)link.addEventListener("click",e=>e.preventDefault(),{once:true});'+
+    'link?.click();'+
+    'const entries=Array.from(window.dataLayer||[],v=>Array.from(v));'+
+    'return {loaded:window.__kurashiAnalyticsLoaded===true,configured:entries.some(v=>v[0]==="config"&&v[1]==="G-3B091E5CBH"),'+
+    'clicked:entries.filter(v=>v[0]==="event").some(v=>v[1]==="comparison_article_click"),'+
+    'hasTagRequest:performance.getEntriesByType("resource").some(v=>v.name.includes("googletagmanager.com/gtag/js"))};');
+  assert.equal(telemetry.loaded,true,'GA4 bootstrap should load in Chrome');
+  assert.equal(telemetry.configured,true,'GA4 measurement ID should be configured');
+  assert.equal(telemetry.clicked,true,'article-to-calculator event must reach gtag');
+  if(!telemetry.hasTagRequest)console.warn('GA4 external tag request not visible; network delivery was not verified');
+  console.log('GA4 browser-side tagging passed: config and article click queued without private values.');
+  await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+'/refrigerator-lifespan/'});
+  await delay(300);
+  const guide=await execute(session,
+    'return {link:!!document.querySelector("a[href=\\"/repair-or-replace-calculator/\\"]"),'+
+    'width:document.documentElement.scrollWidth,viewport:window.innerWidth};');
+  assert.ok(guide.link,'refrigerator guide needs a direct comparison link');
+  assert.ok(guide.width<=guide.viewport+3,'refrigerator guide overflows the mobile viewport');
+  console.log('Appliance guide links and GA4 smoke passed at 390px.');
   await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+'/'});
   await delay(1500);
   const homepage=await execute(session,

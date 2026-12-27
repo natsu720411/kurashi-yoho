@@ -3,7 +3,8 @@ import json, os, sys
 from datetime import datetime, timedelta, date
 from pathlib import Path
 from collections import defaultdict
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
+from subprocess import run as process_run, TimeoutExpired
 from urllib.request import Request as HttpRequest, urlopen
 from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
@@ -58,6 +59,58 @@ def report_candidates(current,previous):
     if not hits:return "基準（表示60回以上・平均順位5〜20位・低CTRまたは表示増加）を満たす候補なし。\n"
     return table(["候補","表示","CTR","順位","理由"],[
        [" × ".join(keys).replace("|","/"),int(val["impressions"]),f'{val["ctr"]*100:.1f}%',f'{val["position"]:.1f}',why] for keys,val,old,why in hits])
+def last_edited_page(url):
+    """Read recent page source change from git; never invent edit dates."""
+    try:
+        parsed=urlparse(url)
+        if parsed.netloc != HOST or parsed.scheme != "https":
+            return None
+        path=parsed.path
+        if path == "/":
+            files=["index.html","src/DecisionHub.tsx","src/App.tsx"]
+        else:
+            slug=path.strip("/")
+            if not slug or not all(c.islower() or c.isdigit() or c == "-" for c in slug):
+                return None
+            files=[f"public/{slug}/index.html"]
+        completed=process_run(["git","log","-1","--format=%cs","--",*files],
+             cwd=Path(__file__).resolve().parents[1],capture_output=True,text=True,timeout=5,check=False)
+        if completed.returncode:
+            return None
+        return date.fromisoformat(completed.stdout.strip()) if completed.stdout.strip() else None
+    except (OSError,ValueError,TimeoutError,TimeoutExpired):
+        return None
+
+def page_ranking_trends(now,old,period_end,modified=None):
+    """Small samples and edits after period_end must never look like SEO wins."""
+    modified=modified or {}
+    if not now:
+        return "対象ページがありません。"
+    rows=[]
+    for key,cur in sorted(now.items(),key=lambda x:-x[1]["impressions"])[:8]:
+        page=key[0].replace("|","/") if key else ""
+        older=old.get(key,{})
+        seen=int(cur["impressions"])
+        previous=int(older.get("impressions",0))
+        if seen>=10 and previous>=10:
+            current_position=cur["position"]
+            old_position=older["position"]
+            difference=old_position-current_position
+            ranking=f'{old_position:.1f} → {current_position:.1f}（{difference:+.1f}、正なら改善）'
+        else:
+            ranking=f'{cur["position"]:.1f}位（前後どちらか10表示未満・比較保留）'
+        stamp=modified.get(key[0])
+        if stamp is None:
+            freshness="変更日を取得できず"
+        else:
+            days=(period_end-stamp).days
+            if days<0:freshness="変更が集計期間後（効果未反映）"
+            elif days<14:freshness="変更後14日未満"
+            elif days<28:freshness="変更後14〜27日（28日比較待ち）"
+            else:freshness="変更後28日以上（少数データに注意）"
+        rows.append([page,seen,previous,ranking,stamp.isoformat() if stamp else "不明",freshness])
+    return table(["ページ","今回表示","前期表示","平均順位の前期比較","HTML変更日","評価時期"],rows)
+
 def api(url,body,token):
     request=HttpRequest(url,data=json.dumps(body).encode(),method="POST",headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
     try:
@@ -126,7 +179,7 @@ def authenticate():
         return str(creds.token)
     except Exception:
         raise RuntimeError("Google認証に失敗しました。JSON形式・API有効化・アカウント権限を確認してください。") from None
-def render(cur,prev,whole,data,analytics=None,analytics_error=None,realtime=None,realtime_error=None):
+def render(cur,prev,whole,data,analytics=None,analytics_error=None,realtime=None,realtime_error=None,modified=None):
     output=["# くらし予報｜Google公式API 週次SEO点検",
       f"対象：{cur[0]} ～ {cur[1]}（直近3日を除く28日）",
       f"比較：{prev[0]} ～ {prev[1]}（前28日）",
@@ -136,6 +189,11 @@ def render(cur,prev,whole,data,analytics=None,analytics_error=None,realtime=None
     for label,(now,older) in data.items():
         output.extend([f"## {label}｜上位（表示回数順）",report_top(now,older),
             f"### {label}｜検証候補（自動編集しない）",report_candidates(now,older)])
+    if "ページ" in data:
+        pages_now,pages_before=data["ページ"]
+        output.extend(["## ページ別順位・更新後14日／28日の追跡",
+            page_ranking_trends(pages_now,pages_before,cur[1],modified),
+            "前期と今期の掲載順位は表示条件も異なるため、順位差だけでは改修の効果とは断定できません。28日間の前後比較も十分な表示数を確認してから判断します。"])
     output.append("少数表示や短期変動だけで本文・タイトルを変更しません。直近14日以内に編集したページは再編集を見送ります。")
     if analytics is None:
         if analytics_error:
@@ -172,6 +230,8 @@ def render(cur,prev,whole,data,analytics=None,analytics_error=None,realtime=None
             for path,name in paths]),
           "閲覧・完了はいずれもイベント数です。固有利用者数や検索流入数とは異なります。",
           "トップページのツール別内訳をGA4で見るには comparison_tool のカスタムディメンション登録が別途必要です。"])
+        if nc["page_view"]<=5:
+            output.append("注意：GA4のページ閲覧イベントが少数でも、GSCの検索結果表示回数は訪問回数ではありません。これだけで計測不備や利用者ゼロとは判断できません。タグ・実ブラウザでの検証と併せて見ます。")
         if not any(value["page_view"] for value in by_page.values()):
             output.append("注意：期間内にこのホストのpage_viewイベントが取得できませんでした。利用者ゼロと断定せず、GA4の測定ID・広告ブロッカー・計測タグの配信を確認してください。")
     if realtime is not None:
@@ -218,7 +278,11 @@ def main():
                 realtime=ga4_realtime(token,prop)
             except RuntimeError as e:
                 realtime_error=str(e)
-        report=render(cur,prev,whole,data,analytics,analytics_error,realtime,realtime_error)
+        inspected={}
+        for key,val in sorted(data.get("ページ",({},{}))[0].items(),key=lambda x:-x[1]["impressions"])[:8]:
+            if key:
+                inspected[key[0]]=last_edited_page(key[0])
+        report=render(cur,prev,whole,data,analytics,analytics_error,realtime,realtime_error,inspected)
         filename=Path(os.environ.get("REPORT_PATH","seo-report.md"))
         filename.write_text(report,encoding="utf-8")
         if step:

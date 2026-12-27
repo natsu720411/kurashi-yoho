@@ -68,3 +68,16 @@ test('search-intent landing pages answer the query with trustworthy references',
  assert.ok(read('public/car-inspection-when/index.html').includes('id="inspection-expiry"'));
  assert.ok(read('public/earthquake-insurance-renewal/index.html').includes('id="insurance-expiry"'));
 });
+
+test('appliance guide provides a real worked comparison and direct calculator routes',()=>{
+ const hub=read('public/appliance-replacement-guide/index.html');
+ assert.ok(hub.includes('id="real-cost-comparison"'));
+ assert.ok(hub.includes('105,000円')&&hub.includes('140,000円'));
+ assert.ok(hub.includes('架空の入力例'),'never portray examples as national averages');
+ assert.equal(35000+14000*5,105000);
+ assert.equal(95000+9000*5,140000);
+ for(const route of ['refrigerator-lifespan','washing-machine-lifespan','aircon-lifespan']){
+  const page=read('public/'+route+'/index.html');
+  assert.ok(page.includes('href="/repair-or-replace-calculator/"'),route+' direct calculator route missing');
+ }
+});
