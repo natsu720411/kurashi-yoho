@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>生活の損得を1分で比較｜引っ越し・家電・車の無料計算 | くらし予報</title>
-    <meta name="description" content="引っ越しの家賃差と初期費用、家電の修理・買い替え、車の維持費を自分の金額で比較。無料・登録不要の損得シミュレーター。将来の出費予報も利用できます。" />
+    <title>車検・保険の更新はいつ？家電の買い替え時期と積立額を無料計算 | くらし予報</title>
+    <meta name="description" content="車検・保険の更新や家電の買い替えはいつ？次回の年月と費用を入力して、毎月の準備額を無料計算。登録不要。引っ越し・家電・車の損得比較も使えます。" />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#175d68" />
     <link rel="canonical" href="https://kurashi-yoho.vercel.app/" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta property="og:title" content="その選択、結局いくらお得？ | くらし予報" />
-    <meta property="og:description" content="引っ越し・家電・車の費用を1分で無料比較。登録不要で使える暮らしの損得シミュレーター。" />
+    <meta property="og:title" content="次の出費はいつ・いくら？更新・交換の無料計算 | くらし予報" />
+    <meta property="og:description" content="車検・保険の更新日や家電の交換予定から、毎月の準備額を無料計算。" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://kurashi-yoho.vercel.app/" />
     <meta property="og:image" content="https://kurashi-yoho.vercel.app/ogp-compare.png" />
@@ -20,14 +20,14 @@
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="くらし予報｜引っ越し・家電・車の費用を無料比較" />
+    <meta property="og:image:alt" content="くらし予報｜車検・保険・家電の更新と積立額を無料計算" />
     <meta property="og:site_name" content="くらし予報" />
     <meta property="og:locale" content="ja_JP" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="その選択、結局いくらお得？ | くらし予報" />
-    <meta name="twitter:description" content="引っ越し・家電・車の費用を自分の金額で無料比較。登録不要。" />
+    <meta name="twitter:title" content="次の出費はいつ・いくら？更新・交換の無料計算 | くらし予報" />
+    <meta name="twitter:description" content="車検・保険の更新と家電の買い替え費用を無料で計算。登録不要。" />
     <meta name="twitter:image" content="https://kurashi-yoho.vercel.app/ogp-compare.png" />
-    <meta name="twitter:image:alt" content="くらし予報｜引っ越し・家電・車の費用を無料比較" />
+    <meta name="twitter:image:alt" content="くらし予報｜車検・保険・家電の更新と積立額を無料計算" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -37,7 +37,7 @@
             "name": "くらし予報",
             "alternateName": "LIFE WEATHER",
             "url": "https://kurashi-yoho.vercel.app/",
-            "description": "引っ越し・家電の買い替え・車の維持費など、暮らしの費用を自分の数字で比較できる無料サイトです。"
+            "description": "車検・保険の更新、家電の交換など、次に必要な出費の予定日と毎月の準備額を無料計算できます。"
           },
           {
             "@type": "WebApplication",
@@ -46,13 +46,16 @@
             "applicationCategory": "FinanceApplication",
             "operatingSystem": "Web",
             "browserRequirements": "JavaScript",
-            "description": "引っ越しの費用回収、家電の修理・買い替え費用、車の維持費をその場で比較できます。将来の出費予報も利用できます。",
+            "description": "車検・保険の更新や家電の買い替え予定に必要な積立額を計算できます。従来の損得比較と出費予報も利用できます。",
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "JPY"
             },
             "featureList": [
+              "車検・自動車税の更新予定と月々の準備額を計算",
+              "火災保険・地震保険の満期と積立額を計算",
+              "家電の交換予定と費用を計算",
               "引っ越し後の家賃差と初期費用の回収期間を計算",
               "家電の修理・買い替え費用を比較",
               "車の月額・年間維持費を計算",
@@ -82,29 +85,26 @@
       <main class="initial-site-content">
         <section>
           <p class="initial-kicker">くらし予報 / LIFE WEATHER</p>
-          <h1>その選択、結局いくらお得？暮らしの損得を無料比較</h1>
-          <p>引っ越しの家賃差と初期費用、家電の修理と買い替え、車の維持費を入力した金額で比較する無料ツールです。数値を変更すれば結果もその場で変わります。</p>
-          <p>登録不要。今すぐ比較したい項目を選べます。従来の1年・3年・5年先の出費予報も引き続き使えます。</p>
+          <h1>車検・保険の更新と家電の買い替え、次の出費はいつ・いくら？</h1>
+          <p>車検証や保険証券の満了日、家電の買い替え予定と見積もり額を入力すると、今から毎月いくら準備すればよいか無料で計算できます。</p>
+          <p>登録不要。従来の引っ越し・家電・車の損得比較や1年・3年・5年先の出費予報も残しています。</p>
           <nav aria-label="主要ページ">
-            <a href="/moving-value-calculator/">引っ越しの損得と初期費用を詳しく計算</a>
-            <a href="/repair-or-replace-calculator/">家電の修理・買い替えを比較</a>
-            <a href="/car-or-no-car-calculator/">車あり・車なしの費用を比較</a>
-            <a href="/?tool=move">引っ越しの損得を計算</a>
-            <a href="/?tool=appliance">家電の修理・買い替えを比較</a>
-            <a href="/?tool=car">車の維持費を計算</a>
-            <a href="/life-cost-tools/">無料計算ツール一覧</a>
-            <a href="/future-major-expenses-guide/">5年以内の大きな出費一覧</a>
+            <a href="/?plan=inspection#next-expense">車検の予定と積立額を計算</a>
+            <a href="/?plan=fire-insurance#next-expense">火災保険の満期と積立額</a>
+            <a href="/?plan=earthquake#next-expense">地震保険の更新と積立額</a>
+            <a href="/?plan=refrigerator#next-expense">冷蔵庫の交換予定と積立額</a>
+            <a href="/?plan=washing#next-expense">洗濯機の交換予定と積立額</a>
+            <a href="/?plan=aircon#next-expense">エアコンの交換予定と積立額</a>
+            <a href="/car-inspection-when/">車検の見積もりと受検時期</a>
+            <a href="/car-tax-savings/">自動車税の準備額</a>
+            <a href="/fire-insurance-renewal/">火災保険の更新</a>
+            <a href="/earthquake-insurance-renewal/">地震保険の更新</a>
             <a href="/appliance-replacement-guide/">家電の買い替え時期一覧</a>
-            <a href="/car-cost-guide/">車にかかる出費一覧</a>
-            <a href="/home-maintenance-cost-guide/">住宅設備・リフォームの出費一覧</a>
-            <a href="/annual-expenses-guide/">毎年・数年ごとの出費一覧</a>
-            <a href="/refrigerator-lifespan/">冷蔵庫の寿命・買い替え時期</a>
-            <a href="/washing-machine-lifespan/">洗濯機の寿命・買い替え時期</a>
-            <a href="/aircon-lifespan/">エアコンの寿命・買い替え時期</a>
-            <a href="/car-annual-cost/">車の年間維持費</a>
-            <a href="/car-inspection-when/">次の車検時期・積立額</a>
-            <a href="/homeowner-expenses-guide/">持ち家の維持費・年間支出</a>
-            <a href="/site-map/">サイトマップ</a>
+            <a href="/life-cost-tools/">無料計算ツール一覧</a>
+            <a href="/moving-value-calculator/">引っ越しの損得比較</a>
+            <a href="/repair-or-replace-calculator/">家電の修理・買い替え比較</a>
+            <a href="/car-or-no-car-calculator/">車あり・なしの費用比較</a>
+            <a href="/site-map/">全ページの一覧</a>
           </nav>
         </section>
       </main>

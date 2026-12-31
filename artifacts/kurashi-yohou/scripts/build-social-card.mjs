@@ -24,9 +24,9 @@ box(0,0,W,H,"#F1F9F6");
 round(32,25,1136,354,35,"#145F68");
 round(63,58,155,55,16,"#FFDA83");label("FREE",84,75,5,"#164F5A");
 label("LIFE WEATHER",247,76,5,"#F0FCF9");
-label("WHAT COSTS LESS?",76,170,8,"#FFFFFF");
-label("MOVE / APPLIANCES / CAR",81,304,4,"#FFE5A1");
-const cards=[{x:50,name:"MOVE",a:.81,b:.54},{x:432,name:"APPLIANCES",a:.76,b:.43},{x:814,name:"CAR",a:.68,b:.34}];
+label("WHEN IS IT DUE?",76,170,8,"#FFFFFF");
+label("CAR / INSURANCE / APPLIANCES",81,304,4,"#FFE5A1");
+const cards=[{x:50,name:"CAR",a:.81,b:.54},{x:432,name:"INSURANCE",a:.76,b:.43},{x:814,name:"APPLIANCE",a:.68,b:.34}];
 for(const c of cards){round(c.x,404,335,170,22,"#D1E9E2");round(c.x,395,335,170,22,"#FFFFFF");round(c.x+20,420,295,41,10,"#E6F4F0");label(c.name,c.x+33,429,3,"#175D68");round(c.x+24,483,Math.round(c.a*280),17,8,"#58B8AA");round(c.x+24,517,Math.round(c.b*280),17,8,"#ECC16D")}
 label("NO SIGN UP / FREE TO USE",375,594,3,"#416E70");
 function crc(b){let c=0xffffffff;for(const x of b){c^=x;for(let n=0;n<8;n++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0}

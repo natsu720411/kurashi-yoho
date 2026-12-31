@@ -81,3 +81,26 @@ test('appliance guide provides a real worked comparison and direct calculator ro
   assert.ok(page.includes('href="/repair-or-replace-calculator/"'),route+' direct calculator route missing');
  }
 });
+
+test('next-expense redesign keeps existing routes and adds clear next-step links',()=>{
+ const home=read('index.html');
+ const hub=read('src/DecisionHub.tsx');
+ const planner=read('src/NextExpensePlanner.tsx');
+ assert.ok(home.includes('車検・保険の更新はいつ？'),'homepage must answer the new intent');
+ assert.ok(home.includes('既存URLは維持')===false,'do not show technical redirect copy');
+ assert.ok(hub.includes('<NextExpensePlanner />'),'functional planner must be on homepage');
+ for(const id of ['inspection','auto-insurance','car-tax','fire-insurance','earthquake','refrigerator','washing','aircon']){
+  assert.ok(planner.includes("id:'"+id+"'"),'missing plan '+id);
+ }
+ for(const slug of ['car-inspection-when','car-insurance-renewal','car-tax-savings','car-annual-cost',
+  'fire-insurance-renewal','earthquake-insurance-renewal','refrigerator-lifespan',
+  'washing-machine-lifespan','aircon-lifespan','appliance-replacement-guide']){
+   const html=read('public/'+slug+'/index.html');
+   assert.ok(html.includes('data-planner-entry='),'missing new planner route for '+slug);
+   assert.equal((html.match(/rel="canonical"/g)||[]).length,1,'canonical must be preserved for '+slug);
+ }
+ assert.ok(read('public/analytics.js').includes('planner_article_click'),'planner entry conversion must be measurable');
+ assert.ok(read('public/life-cost-tools/index.html').includes('id="update-tools"'));
+ assert.ok(planner.includes('kurashi-yoho-next-expense-v1'),'storage must be separate from old user data');
+ assert.ok(hub.includes('data-testid="compare-select-move"'),'old comparison tool should remain accessible');
+});

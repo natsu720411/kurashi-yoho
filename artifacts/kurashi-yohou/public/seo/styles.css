@@ -508,3 +508,11 @@ h1 {
     padding-inline: 9px;
   }
 }
+
+/* Clear route to the free next-expense planner without moving existing page anchors. */
+.renewal-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px;margin:24px 0;border:1px solid #b8ddd1;border-radius:20px;background:#e5f4ed;padding:21px}
+.renewal-entry strong{font-size:17px;color:#125e65;font-weight:900}
+.renewal-entry p{font-size:12px;line-height:1.85;color:#557978;margin:5px 0 0}
+.renewal-entry a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:48px;padding:10px 16px;border-radius:12px;background:#145f68;color:#fff!important;font-weight:900;font-size:12px;text-decoration:none;text-align:center}
+.renewal-entry a:hover{background:#0d4852}
+@media(max-width:750px){.renewal-entry{grid-template-columns:1fr;padding:17px;gap:12px}.renewal-entry a{width:100%}}

@@ -101,6 +101,13 @@
 
     // Search visitors should be able to reach the comparison tools directly.
     // Event parameters contain only fixed route labels, never user input.
+    const plannerEntry = target.closest('a[data-planner-entry]');
+    if (plannerEntry) {
+      sendEvent('planner_article_click', {
+        planner_category: plannerEntry.getAttribute('data-planner-entry') || '',
+        destination: '/'
+      });
+    }
     const comparisonAnchor = target.closest('a[href^="/moving-value-calculator/"], a[href^="/repair-or-replace-calculator/"], a[href^="/car-or-no-car-calculator/"]');
     const currentPath = normalizePath(window.location.pathname);
     const isGuidePage = currentPath !== "/" &&

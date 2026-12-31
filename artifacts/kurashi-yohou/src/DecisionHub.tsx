@@ -5,6 +5,7 @@ import {
   Sparkles, Wallet, Wrench,
 } from 'lucide-react';
 import './DecisionHub.css';
+import { NextExpensePlanner } from './NextExpensePlanner';
 
 type ToolId = 'move' | 'appliance' | 'car';
 type MoveFields = { currentRent: string; newRent: string; movingCost: string };
@@ -249,7 +250,7 @@ export function DecisionHub({ onOpenForecast, hasSavedForecast }: Props) {
           <span><strong>くらし予報</strong><small>LIFE WEATHER</small></span>
         </a>
         <nav aria-label="メインナビゲーション" className="compare-nav">
-          <a href="#tools">計算ツール</a>
+          <a href="#next-expense">更新・交換の準備額</a><a href="#focus-areas">調べる項目</a><a href="#tools">損得比較</a>
           <a href="#guides">お役立ち記事</a>
           <button type="button" onClick={onOpenForecast}>{hasSavedForecast ? '保存済みの出費予報' : '将来の出費予報'}<ChevronRight size={15}/></button>
         </nav>
@@ -258,31 +259,42 @@ export function DecisionHub({ onOpenForecast, hasSavedForecast }: Props) {
       <main>
         <section className="compare-hero">
           <div className="compare-hero-copy">
-            <span className="compare-eyebrow"><Sparkles size={14}/> 暮らしの損得を、数字で見える化</span>
-            <h1>その選択、<br/><em>結局いくら</em>お得？</h1>
-            <p>引っ越し・家電・車のお金を、すぐに無料比較。<br className="compare-desktop-break"/>必要な金額を入れるだけ。会員登録も不要です。</p>
-            <a className="compare-hero-button" href="#tools">気になることを計算する <ArrowRight size={19}/></a>
-            <div className="compare-trust"><span><Check size={15}/>完全無料</span><span><Check size={15}/>登録不要</span><span><ShieldCheck size={15}/>入力値は端末内に保存</span></div>
+            <span className="compare-eyebrow"><Sparkles size={14}/> 車検・保険・家電の次の予定を確認</span>
+            <h1>次の出費、<br/><em>いつ・いくら</em>？</h1>
+            <p>車検・保険の満期や家電の買い替え。予定日と金額から、毎月いくら準備するかを無料で計算。<br className="compare-desktop-break"/>登録不要。従来の損得比較も使えます。</p>
+            <a className="compare-hero-button" href="#next-expense">次の出費を調べる <ArrowRight size={19}/></a>
+            <div className="compare-trust"><span><Check size={15}/>完全無料・登録不要</span><span><Check size={15}/>実際の金額で計算</span><span><ShieldCheck size={15}/>任意で端末内に保存</span></div>
           </div>
           <div className="compare-art" aria-hidden="true">
             <div className="compare-art-circle"></div>
-            <div className="compare-art-note compare-art-note-left"><PiggyBank size={18}/> 家計の選択を比較</div>
+            <div className="compare-art-note compare-art-note-left"><PiggyBank size={18}/> 次の支払いを確認</div>
             <div className="compare-art-card">
-              <span className="compare-art-caption">比べてわかる、暮らしの数字</span>
-              <span className="compare-art-figure"><Calculator size={30}/> <strong>− ¥ / ＋ ¥</strong></span>
+              <span className="compare-art-caption">予定を見通す、暮らしの数字</span>
+              <span className="compare-art-figure"><CalendarDays size={30}/> <strong>いつ？いくら？</strong></span>
               <span className="compare-art-rule"></span>
               <span className="compare-art-progress"><b></b></span>
               <span className="compare-art-progress small"><b></b></span>
-              <span className="compare-art-caption">数値を変えると、答えも変わる。</span>
+              <span className="compare-art-caption">見積もり額と満期日から計算。</span>
             </div>
-            <div className="compare-art-note compare-art-note-right"><Check size={18}/> 自分の金額で計算</div>
+            <div className="compare-art-note compare-art-note-right"><Check size={18}/> 毎月の準備額を計算</div>
           </div>
         </section>
 
+        <section id="focus-areas" className="focus-areas" aria-labelledby="focus-areas-title">
+          <div className="compare-section-kicker">CHECK YOUR NEXT EXPENSE</div>
+          <h2 id="focus-areas-title">更新・交換の予定から探す</h2>
+          <p>まずは書類や見積もりにある日付と金額を確認。テーマ別の詳しいガイドも使えます。</p>
+          <div className="focus-grid">
+            <article className="focus-card"><span className="focus-icon"><CarFront size={24}/></span><span className="focus-eyebrow">CAR / 車の支払い</span><h3>車検・税金・保険</h3><p>車検証の満了日や通知書を確認し、次の支払いを準備。</p><a href="/car-inspection-when/">車検の時期を確認 <ArrowRight size={16}/></a><a href="/car-tax-savings/">自動車税の準備額 <ArrowRight size={16}/></a><a href="/car-insurance-renewal/">自動車保険の更新 <ArrowRight size={16}/></a></article>
+            <article className="focus-card"><span className="focus-icon"><ShieldCheck size={24}/></span><span className="focus-eyebrow">INSURANCE / 満期</span><h3>火災保険・地震保険</h3><p>保険証券の満期日や、契約の自動継続の条件を確認。</p><a href="/fire-insurance-renewal/">火災保険の更新 <ArrowRight size={16}/></a><a href="/earthquake-insurance-renewal/">地震保険の更新 <ArrowRight size={16}/></a><a href="/annual-expenses-guide/">年払いの出費一覧 <ArrowRight size={16}/></a></article>
+            <article className="focus-card"><span className="focus-icon"><Refrigerator size={24}/></span><span className="focus-eyebrow">APPLIANCE / 交換</span><h3>家電の買い替え</h3><p>使用年数と症状、交換見積もりをもとに予定を立てる。</p><a href="/appliance-replacement-guide/">家電の買い替え時期一覧 <ArrowRight size={16}/></a><a href="/repair-or-replace-calculator/">修理・買い替えを比較 <ArrowRight size={16}/></a><a href="/appliance-savings-calculator/">家電の積立額を計算 <ArrowRight size={16}/></a></article>
+          </div>
+        </section>
+        <NextExpensePlanner />
         <section id="tools" className="compare-tools" aria-labelledby="compare-tools-title">
-          <div className="compare-section-kicker">CHOOSE YOUR TOOL</div>
-          <h2 id="compare-tools-title">まずは、何を調べたい？</h2>
-          <p className="compare-section-lead">知りたい項目を選んで、すぐに計算できます。</p>
+          <div className="compare-section-kicker">MORE FREE TOOLS</div>
+          <h2 id="compare-tools-title">損得の比較もできます</h2>
+          <p className="compare-section-lead">従来の引っ越し・家電・車の損得シミュレーターも、そのまま使えます。</p>
           <div className="compare-tool-grid" role="group" aria-label="比較する項目">
             <button type="button" data-testid="compare-select-move" aria-pressed={selectedTool === 'move'} onClick={() => chooseTool('move')} className={'compare-tool-card ' + (selectedTool === 'move' ? 'selected' : '')}>
               <span className="compare-tool-icon peach"><House size={26}/></span><span className="compare-tool-index">01 / 引っ越し</span><strong>引っ越すと得？</strong><small>今の家賃と新しい家賃を比べる</small><span className="compare-tool-arrow"><ArrowRight size={19}/></span>
@@ -396,7 +408,7 @@ export function DecisionHub({ onOpenForecast, hasSavedForecast }: Props) {
         </section>
 
         <section id="guides" className="compare-related">
-          <div className="compare-section-kicker">LEARN MORE</div><h2>もう少し詳しく知りたい方へ</h2>
+          <div className="compare-section-kicker">OTHER GUIDES</div><h2>ほかの暮らしの費用を調べる</h2>
           <div className="compare-related-grid">
             <a href="/moving-expenses-guide/"><House size={19}/><span><strong>引っ越し費用の内訳</strong><small>見積もり・契約のチェックポイント</small></span><ArrowRight size={17}/></a>
             <a href="/appliance-replacement-guide/"><Refrigerator size={19}/><span><strong>家電の買い替え時期</strong><small>洗濯機・冷蔵庫・エアコンの目安</small></span><ArrowRight size={17}/></a>
@@ -411,7 +423,7 @@ export function DecisionHub({ onOpenForecast, hasSavedForecast }: Props) {
         </section>
       </main>
 
-      <footer className="compare-footer"><div><span><CloudSun size={16}/> くらし予報 / LIFE WEATHER</span><p>比べて、納得して、暮らしを選ぶ。</p></div><nav aria-label="フッターナビゲーション"><a href="/life-cost-tools/">無料ツール一覧</a><a href="/about/">このサイトについて</a><a href="/privacy-policy/">プライバシーポリシー</a><a href="/site-map/">サイトマップ</a></nav></footer>
+      <footer className="compare-footer"><div><span><CloudSun size={16}/> くらし予報 / LIFE WEATHER</span><p>次の出費を知って、今から準備する。</p></div><nav aria-label="フッターナビゲーション"><a href="/life-cost-tools/">無料ツール一覧</a><a href="/about/">このサイトについて</a><a href="/privacy-policy/">プライバシーポリシー</a><a href="/site-map/">サイトマップ</a></nav></footer>
     </div>
   );
 }

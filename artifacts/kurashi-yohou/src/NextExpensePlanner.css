@@ -1,0 +1,25 @@
+.next-expense{background:#e8f5f1;border:1px solid #cce4de;border-radius:28px;padding:28px;scroll-margin-top:15px;margin:10px 0 64px}
+.next-expense-head{margin:0 0 24px}.next-expense-head h2{font-size:clamp(27px,4vw,40px);line-height:1.2;letter-spacing:-.05em;margin:8px 0 11px;font-weight:900}.next-expense-head p{font-size:14px;color:#56777c;line-height:1.9}
+.next-expense-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+.next-expense-form,.next-expense-result{min-width:0;border:1px solid #d6e5e0;border-radius:22px;background:#fff;padding:26px}
+.next-expense-form h3{display:flex;align-items:center;gap:8px;color:#17636c;font-size:16px;font-weight:900;margin:0 0 16px}.next-expense-form h3:not(:first-child){margin-top:28px}
+.next-expense-categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.next-expense-categories button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 3px;border-radius:12px;background:#fafdfc;border:1px solid #dbe9e6;color:#2c646a;min-height:70px;font-weight:900;font-size:12px}
+.next-expense-categories button.selected{background:#e1f4eb;border:2px solid #238179}.next-expense-categories small{color:#849a98;font-size:10px}.next-expense-categories button svg{position:absolute;top:2px;right:2px;color:#3caa83}
+.next-expense-hint{font-size:12px;color:#6a8185;line-height:1.8}
+.next-expense-fields{display:grid;gap:15px}.next-expense-fields label{display:grid;gap:6px;font-size:12px;font-weight:800;color:#315f65}
+.next-expense-fields input{width:100%;min-width:0;border-radius:12px;border:1px solid #c8dcd7;padding:11px 13px;min-height:49px;color:#175663;background:#fff;font-size:16px}
+.next-expense-fields input[aria-invalid=true]{border-color:#d36c5b}
+.next-expense-small{font-size:11px;color:#71898b;line-height:1.8;margin:16px 0}
+.next-expense-actions{display:flex;gap:9px;flex-wrap:wrap}.next-expense-actions button{display:inline-flex;align-items:center;gap:7px;justify-content:center;min-height:46px;padding:10px 14px;border:0;border-radius:12px;background:#155e69;color:#fff;font-size:12px;font-weight:900}.next-expense-actions button.subtle{background:#edf5f3;color:#2c7175;border:1px solid #d2e4de}
+.next-expense-message{font-size:12px;font-weight:800;color:#25676c;margin:11px 0 0}
+.next-expense-result{background:#155d67;color:white;display:flex;flex-direction:column}
+.next-expense-kicker{font-size:12px;color:#bce1d9;font-weight:900}
+.next-expense-empty{flex:1;display:grid;justify-items:center;align-content:center;text-align:center;gap:14px;padding:35px 6px}.next-expense-empty svg{color:#ffda84}.next-expense-empty strong{font-size:17px;line-height:1.6}.next-expense-empty p{font-size:12px;color:#c6e3dd;line-height:1.7}
+.next-expense-countdown{font-size:17px;font-weight:900;color:#ffdf91;margin:26px 0 12px}
+.next-expense-primary{background:#fff;color:#155e69;border-radius:17px;padding:21px}.next-expense-primary span{display:block;font-size:12px;font-weight:800}.next-expense-primary strong{display:block;font-size:clamp(25px,3.5vw,38px);letter-spacing:-.05em;margin:6px 0;overflow-wrap:anywhere}.next-expense-primary small{font-size:11px;color:#6a8688;line-height:1.6}
+.next-expense-breakdown{margin-top:16px;border-top:1px solid #46858a}.next-expense-breakdown p{margin:0;padding:11px 0;border-bottom:1px solid #46858a;display:flex;justify-content:space-between;gap:10px;font-size:12px}.next-expense-breakdown b{font-size:14px}
+.next-expense-link{margin-top:auto;padding-top:24px;color:#ffdf91!important;display:inline-flex;align-items:center;gap:7px;font-weight:900;font-size:13px}
+.next-expense-disclaimer{font-size:11px;color:#c5dedd;line-height:1.7;margin-top:15px}
+@media(max-width:900px){.next-expense-layout{grid-template-columns:1fr}}
+@media(max-width:600px){.next-expense{padding:12px;margin:8px -2px 40px;border-radius:21px}.next-expense-head{padding:8px}.next-expense-form,.next-expense-result{padding:18px 14px;border-radius:16px}.next-expense-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.next-expense-categories button{min-height:61px;font-size:13px}.next-expense-actions button{flex:1}}

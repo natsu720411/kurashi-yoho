@@ -134,8 +134,47 @@ async function main(){
   const homepage=await execute(session,
    'return {width:document.documentElement.scrollWidth,viewport:window.innerWidth,title:document.querySelector("h1")?.textContent||"",tools:document.querySelectorAll(\'[data-testid^="compare-select-"]\').length};');
   assert.equal(homepage.tools,3,'homepage calculator cards missing');
-  assert.ok(homepage.title.includes('お得'),'homepage heading missing');
+  assert.ok(homepage.title.includes('次の出費'),'homepage heading missing');
   assert.ok(homepage.width<=homepage.viewport+3,'homepage overflows a mobile viewport');
+
+  // Verify the new planning flow without changing pre-existing forecast storage.
+  const select=await execute(session,
+   'return {categories:document.querySelectorAll("[data-testid^=planner-select-]").length,'+
+   'selected:document.querySelector("[data-testid=planner-select-inspection]")?.getAttribute("aria-pressed"),'+
+   'forecastStorage:localStorage.getItem("kurashi-yohou-v1")};');
+  assert.equal(select.categories,8,'eight planner categories required');
+  assert.equal(select.selected,'true','default category must be car inspection');
+  const amount=await execute(session,
+   'const future=new Date();future.setMonth(future.getMonth()+6);'+
+   'const due=future.getFullYear()+"-"+String(future.getMonth()+1).padStart(2,"0");'+
+   'for(const [id,value] of [["next-due",due],["next-amount","120000"],["next-reserved","0"]]){'+
+   ' const el=document.getElementById(id);const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;'+
+   ' setter.call(el,value);el.dispatchEvent(new Event("input",{bubbles:true}));el.dispatchEvent(new Event("change",{bubbles:true}));}'+
+   'return {due,scroll:document.documentElement.scrollWidth,viewport:window.innerWidth};');
+  assert.ok(amount.scroll<=amount.viewport+3,'new planner has horizontal overflow');
+  await delay(250);
+  const plannerResult=await execute(session,
+   'return {monthly:document.querySelector("[data-testid=planner-monthly]")?.textContent,'+
+   'amount:document.getElementById("next-amount")?.value,'+
+   'due:document.getElementById("next-due")?.value};');
+  assert.equal(plannerResult.amount,'120000','planner input failed to update');
+  assert.equal(plannerResult.due,amount.due,'planner date failed to update');
+  assert.equal(plannerResult.monthly,'20,000円','planner should divide the amount by 6 months');
+  const saved=await execute(session,
+   'document.querySelector(".next-expense-actions button").click();'+
+   'return {saved:localStorage.getItem("kurashi-yoho-next-expense-v1"),message:document.querySelector(".next-expense-message")?.textContent||""};');
+  assert.ok(saved.saved&&saved.saved.includes('120000'),'planner data should be saved only after user click');
+  assert.ok(saved.message.includes('保存'),'saved action should report success');
+  await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+'/?plan=inspection#next-expense'});
+  await delay(700);
+  const restored=await execute(session,
+   'return {monthly:document.querySelector("[data-testid=planner-monthly]")?.textContent,'+
+   'selected:document.querySelector("[data-testid=planner-select-inspection]")?.getAttribute("aria-pressed"),'+
+   'width:document.documentElement.scrollWidth,viewport:window.innerWidth};');
+  assert.equal(restored.monthly,'20,000円','saved calculator result should survive reload');
+  assert.equal(restored.selected,'true','query-selected plan should load');
+  assert.ok(restored.width<=restored.viewport+3,'reloaded planner overflows mobile viewport');
+  console.log('New homepage planner passed: 8 categories, 6-month budget, save and restore, 390px.');
   console.log('Mobile smoke passed: 3 calculators and homepage at 390px.');
  }finally{
   if(session)await command('DELETE','/session/'+session).catch(()=>{});
