@@ -164,7 +164,10 @@ async function main(){
    'document.querySelector(".next-expense-actions button").click();'+
    'return {saved:localStorage.getItem("kurashi-yoho-next-expense-v1"),message:document.querySelector(".next-expense-message")?.textContent||""};');
   assert.ok(saved.saved&&saved.saved.includes('120000'),'planner data should be saved only after user click');
-  assert.ok(saved.message.includes('保存'),'saved action should report success');
+  await delay(150);
+  const savedStatus=await execute(session,
+   'return document.querySelector(".next-expense-message")?.textContent||"";');
+  assert.ok(savedStatus.includes('保存'),'saved action should report success');
   await command('POST','/session/'+session+'/url',{url:'http://127.0.0.1:'+port+'/?plan=inspection#next-expense'});
   await delay(700);
   const restored=await execute(session,
