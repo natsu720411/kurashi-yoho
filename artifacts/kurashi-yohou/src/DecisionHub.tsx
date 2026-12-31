@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight, Calculator, CarFront, Check, ChevronRight, CloudSun,
+  ArrowRight, Calculator, CalendarDays, CarFront, Check, ChevronRight, CloudSun,
   Copy, House, PiggyBank, Refrigerator, RotateCcw, ShieldCheck,
   Sparkles, Wallet, Wrench,
 } from 'lucide-react';
