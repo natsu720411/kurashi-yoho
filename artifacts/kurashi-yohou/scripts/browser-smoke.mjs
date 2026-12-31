@@ -145,7 +145,7 @@ async function main(){
   assert.equal(select.categories,8,'eight planner categories required');
   assert.equal(select.selected,'true','default category must be car inspection');
   const amount=await execute(session,
-   'const future=new Date();future.setMonth(future.getMonth()+6);'+
+   'const future=new Date(new Date().getFullYear(),new Date().getMonth()+6,1);'+
    'const due=future.getFullYear()+"-"+String(future.getMonth()+1).padStart(2,"0");'+
    'for(const [id,value] of [["next-due",due],["next-amount","120000"],["next-reserved","0"]]){'+
    ' const el=document.getElementById(id);const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set;'+
